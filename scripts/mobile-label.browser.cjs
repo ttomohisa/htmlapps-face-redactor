@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
-const cfg={"language": "#languageToggle", "help": "#helpToggle", "modal": "#helpModal", "scroll": "#helpModal .help-scroll", "end": "#helpLimit3", "badge": "#localProcessingText", "hide": 720, "header": "#helpModal .help-head"};
+const cfg={"language": "#languageToggle", "help": "#helpToggle", "modal": "#helpModal", "scroll": "#helpModal .help-scroll", "end": ".app-info summary", "badge": "#localProcessingText", "hide": 720, "header": "#helpModal .help-head"};
 const evidence=path.resolve('test-results/mobile-label');
 async function main(){
  fs.mkdirSync(evidence,{recursive:true});const browser=await chromium.launch();
@@ -23,8 +23,11 @@ async function main(){
  assert.equal(await badge.isVisible(),width>cfg.hide,label+': existing badge visibility');
  if(width>cfg.hide)assert.ok(await badge.evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return r.left>=p.left-1&&r.right<=p.right+1;}),label+': label fits');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+': page width');
- if(cfg.footer)assert.equal(await page.locator('body > footer').isVisible(),width>cfg.footer,label+': existing footer hiding');
- else assert.equal(await page.locator('body > footer').count(),0,'No informational footer is added');
+ assert.equal(await page.locator('footer #footerVersion').isVisible(),true,label+': footer version available');
+ const title=await page.locator('header h1').boundingBox();
+ assert.ok(title&&title.width>0&&title.x+title.width<=width,label+': header title fits');
+ assert.equal(await page.locator('#canvasOpen').isVisible(),true,label+': initial file picker');
+ assert.equal(await page.locator('#quickEffect').isVisible(),false,label+': editor waits for media');
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  if(width!==393)await page.screenshot({path:path.join(evidence,label+'.png')});
  await page.locator(width<=760&&cfg.phoneHelp?cfg.phoneHelp:cfg.help).click();

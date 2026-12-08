@@ -20,6 +20,9 @@
 
 ## Unreleased
 
+- Adopt the Browser Kitty layout with a single drop area, a short bilingual guide, a compact header, and version/license information in the footer and Help.
+- Put editing and zoom controls outside the image. Keep detection settings and mask review together on desktop and below the preview on phones.
+
 - Added Enable all masks and enabled/disabled counts in the bilingual mask review pane. Stamps are excluded; counts do not certify complete coverage.
 - Made individual checkbox and bulk enabled-state edits undoable in one step, while preserving Redo for no-ops.
 - Clear previous-source history and pending gestures when accepting replacement media, and discard stale detector results/errors after replacement or session clear.

@@ -22,7 +22,7 @@ const code = [
   section('const cfg=()=>', ' const msg='),
   section('function padded(f){', 'function drawBoxes(){'),
   section('function faceThumb(f){', 'function nms(a,t){'),
-  section('function nms(a,t){', "$('inputToggle').onclick="),
+  section('function nms(a,t){', "$('facesToggle').onclick="),
   section('canvas.onpointerup=', ";$('play').onclick="),
   section("for(const name of ['pointerup','pointercancel'])", "\ndocument.addEventListener('keydown'"),
   section('function saveExt(type){', 'function updateQuickEffect(){'),
