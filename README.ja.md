@@ -118,7 +118,7 @@ dist/
    └─ build-standalone.yml          # CIでのビルド検証
 ```
 
-ソース変更時は `face-redactor.html` と `src/index.template.html` の内容を同期させてください。
+`src/index.template.html` を変更したら、ビルド後の `dist/index.html` を `face-redactor.html` にコピーしてください。「使い方と注意事項」→「アプリ情報」に、ビルド時の生成日時（UTC）とライセンス全文が表示されます。
 
 ### ビルド
 

@@ -116,7 +116,7 @@ Use **Add Mask** whenever automatic detection misses a face or when you want to 
    └─ build-standalone.yml          # CI build validation
 ```
 
-Keep `face-redactor.html` in sync with `src/index.template.html` when making source changes.
+After editing `src/index.template.html`, rebuild and copy `dist/index.html` to `face-redactor.html`. Open **Help & notes** → **About this app** to see the UTC build time and read the licenses offline.
 
 ### Build
 

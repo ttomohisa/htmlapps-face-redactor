@@ -33,8 +33,12 @@ for (const file of files) {
   test(`${file}: footer and Help versions match the three-part app version`, () => {
     assert.match(config.version, /^\d+\.\d+\.\d+$/);
     assert.equal(html.match(/id="footerVersion">([^<]+)/)?.[1], `v${config.version}`);
-    const info = html.match(/<details class="app-info">([\s\S]*?)<\/details>/)?.[1];
-    assert.ok(info?.includes(`<dd>v${config.version}</dd>`));
+    assert.equal(html.match(/id="buildVersion">([^<]+)/)?.[1], config.version);
+    if (!file.startsWith('src/')) {
+      assert.match(html, /id="builtAt">\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC<\/dd>/);
+    }
+    const license = fs.readFileSync(path.join(root, 'LICENSE'), 'utf8').trim().replace(/\r\n/g, '\n');
+    assert.equal(html.match(/id="appLicenseText">([\s\S]*?)<\/pre>/)?.[1].replace(/\r\n/g, '\n'), license);
     if (!file.startsWith('src/') && appId !== 'face-redactor') {
       const embeddedStart = html.search(/const APP_CONFIG\s*=/);
       assert.ok(embeddedStart >= 0, 'built app config exists');

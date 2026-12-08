@@ -20,6 +20,8 @@
 
 ## Unreleased
 
+- Match the Large Print Tiler help button and About this app panel, including the UTC build time and offline license texts.
+
 - Adopt the Browser Kitty layout with a single drop area, a short bilingual guide, a compact header, and version/license information in the footer and Help.
 - Put editing and zoom controls outside the image. Keep detection settings and mask review together on desktop and below the preview on phones.
 

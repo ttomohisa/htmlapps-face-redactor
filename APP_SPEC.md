@@ -25,7 +25,7 @@
 ## Header normalization (1.0.1)
 
 - The language button shows EN in Japanese and JA in English. Its title and accessible name describe the destination in the current UI language.
-- Help retains its localized title and accessible name; the footer and Help app information display the version from the app configuration.
+- The circled question mark opens Help with a localized accessible name. About this app shows the version, license and UTC build time, with expandable sections for the app license and third-party licenses. The footer shows the version with a leading v.
 
 ## Responsive Help, Clear and Save overlays
 

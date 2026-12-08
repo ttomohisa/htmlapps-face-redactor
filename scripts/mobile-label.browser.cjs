@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
-const cfg={"language": "#languageToggle", "help": "#helpToggle", "modal": "#helpModal", "scroll": "#helpModal .help-scroll", "end": ".app-info summary", "badge": "#localProcessingText", "hide": 720, "header": "#helpModal .help-head"};
+const cfg={"language": "#languageToggle", "help": "#helpToggle", "modal": "#helpModal", "scroll": "#helpModal .help-scroll", "end": ".app-info > summary", "badge": "#localProcessingText", "hide": 720, "header": "#helpModal .help-head"};
 const evidence=path.resolve('test-results/mobile-label');
 async function main(){
  fs.mkdirSync(evidence,{recursive:true});const browser=await chromium.launch();
@@ -34,6 +34,17 @@ async function main(){
  await page.locator(cfg.scroll).evaluate(el=>{el.scrollTop=el.scrollHeight;});
  const bounds=await page.locator(cfg.end).evaluate(el=>{const r=el.getBoundingClientRect();let top=0,bottom=innerHeight;for(let p=el.parentElement;p;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(s.overflowY)){const b=p.getBoundingClientRect();top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);}}return{top:r.top,bottom:r.bottom,clipTop:top,clipBottom:bottom};});
  assert.ok(bounds.top>=bounds.clipTop-1&&bounds.bottom<=bounds.clipBottom+1,label+': Help end reachable '+JSON.stringify(bounds));
+ await page.locator(cfg.end).click();
+ const info=page.locator('.app-info');
+ assert.equal(await info.locator(':scope > summary').innerText(),language==='ja'?'アプリ情報':'About this app');
+ assert.match(await info.locator('#builtAt').innerText(),/^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/);
+ const licenses=info.locator('.license-details > summary');
+ await licenses.first().click();
+ assert.ok(await info.locator('#appLicenseText').isVisible(),label+': app license expands');
+ await licenses.first().click();
+ await licenses.last().click();
+ assert.deepEqual(await info.locator('.license-details dt').allInnerTexts(),['ONNX Runtime Web','YuNet (OpenCV Zoo)','ONNX']);
+ assert.ok(await page.locator(cfg.scroll).evaluate(el=>el.scrollWidth<=el.clientWidth+1),label+': license text fits');
  const header=await page.locator(cfg.header).boundingBox();assert.ok(header&&header.y>=0&&header.y+header.height<=height,label+': Help header visible');
  await page.keyboard.press('Escape');assert.equal(await page.locator(cfg.modal).isVisible(),false,label+': Escape closes Help');
  assert.deepEqual(errors,[],label+': runtime errors');assert.deepEqual(requests,[],label+': external requests');console.log('PASS '+label);

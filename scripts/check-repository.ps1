@@ -60,7 +60,7 @@ if (-not $SkipSelfExtract) {
 }
 
 
-& node (Join-Path $Root "tests\header-normalization.test.mjs")
+& node (Join-Path $Root "tests\header-normalization.test.mjs") "src/index.template.html" "dist/index.html"
 if ($LASTEXITCODE -ne 0) { throw "Header normalization regression failed." }
 # Exercise the actual overlay and mask handlers in every built representation.
 $previousFaceHtml = $env:FACE_REDACTOR_HTML
