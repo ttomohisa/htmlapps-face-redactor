@@ -5,3 +5,5 @@ PR builds run with a read-only token, no Cloudflare secrets, and no persisted ch
 Public HTTP and browser checks run against the deployed URL on separate runners with read-only repository access and no Cloudflare credentials. Existing browser checks and their evidence uploads are retained. A separate trusted job reports their result on the PR commit. Preview configuration changes take effect after merge into the default branch. Cleanup uses the trusted base workflow and never checks out PR content. Cloudflare secrets must remain scoped to the least privileges required; repository writers can change workflows, so this separation does not replace branch protection or review.
 
 No Codex Security scan or paid scanning workflow is introduced.
+
+Closing a PR runs the read-only **PR preview closed** notification. **Cleanup PR preview** runs from the default branch and checks the PR state, repository, base and head before deleting its preview. It shares the deployment concurrency group and repeats the check immediately before deletion. To recover an older missed cleanup, run **Cleanup PR preview** manually on `main` with the closed PR number.

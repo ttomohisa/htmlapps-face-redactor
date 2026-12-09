@@ -63,12 +63,12 @@ dist/
 ## Usage
 
 1. Add an image with the file picker, drag and drop, or clipboard paste.
-2. Choose **Face size** and **Detection confidence**, then run **Find faces**. Start with Standard for both.
+2. By default, faces are detected when an image opens. To detect again on a phone, open **Settings** in the bottom bar. Choose **Face size** and **Detection confidence**, then run **Find faces**. Start with Standard for both.
 3. For small or distant faces, try **Small faces (12 px)**. Use **More faces** when you want more candidates.
 4. For anything the detector missed, choose **Add Mask** below the preview (or **Mask** in the phone action bar), then drag over the image.
 5. In the panel below the preview, choose pixelation, blur, fill, or another effect and adjust the visible controls.
-6. Compare the **Faces & masks** list with the whole image to check for missed faces. The list appears on the right on desktop. On phones, tap **Masks** in the bottom bar to open the list.
-7. Press **Save image** and set the output filename, JPEG / PNG / WebP format, quality, and output size.
+6. Compare the **Faces & masks** list with the whole image to check for missed faces. The list appears on the right on desktop. On phones, tap **Masks** in the bottom bar to open the list. Its badge counts detected and manual masks, including disabled masks. Stamps are excluded.
+7. Press **Save image** (**Save** on phones) and set the output filename, JPEG / PNG / WebP format, quality, and output size.
 8. Confirm **I reviewed the whole image** before saving. On supported devices, Share is available from More.
 
 ### Smallest face
@@ -87,7 +87,7 @@ A smaller value can find more distant faces, but may also increase processing ti
 
 Use **Add Mask** whenever automatic detection misses a face or when you want to hide something other than a face. Drag on the image to create a mask, then move or resize it directly on the canvas. Choose **Edit** in the mask list to bring its blue outline into view. Individual masks can be enabled, disabled, or deleted. Use **Undo** to restore a deleted mask.
 
-To save the original face or manually marked region, open **More** on its row and choose **Save original unredacted face** or **Save original unredacted region**. To save the full redacted image, use **Save image** in the header.
+To save the original face or manually marked region, open **More** on its row and choose **Save original unredacted face** or **Save original unredacted region**. To save the full redacted image, use the save button in the header.
 
 **Enable all masks** restores every disabled non-stamp mask in one action. The review pane shows enabled and disabled counts. Individual checkbox changes and Enable all masks can be undone and redone; stamps are not changed. Counts describe mask state, not whether every face or identifying detail is covered. Always review the whole image.
 

@@ -1,4 +1,4 @@
-// Focused layout regression. Camera, file decoding and exports are outside this wording-only test.
+// Phone editing, file replacement, Help and responsive layout regressions.
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
@@ -21,6 +21,16 @@ async function checkEditingSheets(page){
  await settings.click();
  assert.equal(await sheet.locator('[data-minface="12"]').getAttribute('aria-pressed'),'true');
  await page.keyboard.press('Escape');
+ await page.locator('#mobileManual').click();
+ assert.ok(await page.locator('#placementHint').isVisible());
+ assert.equal(await page.locator('#mobileManual').getAttribute('aria-pressed'),'true');
+ await page.locator('#file').setInputFiles({name:'broken.png',mimeType:'image/png',buffer:Buffer.from('invalid image')});
+ await page.waitForFunction(()=>document.querySelector('#status').textContent.match(/Could not open|開けません/));
+ assert.ok(await page.locator('#canvasOpen').isVisible());
+ assert.equal(await page.locator('#export').isVisible(),false);
+ await page.locator('#file').setInputFiles({name:'retry.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ await settings.waitFor();
+ assert.equal(await page.locator('#mobileManual').getAttribute('aria-pressed'),'false');
  await page.locator('#sheetMasks').click();
  assert.ok(await sheet.locator('#facesSection').isVisible());
  await page.setViewportSize({width:1200,height:800});

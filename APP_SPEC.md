@@ -1,7 +1,7 @@
 # App specification
 
 - **Name:** Face Redactor / 顔ぼかし
-- **Version:** 1.1.0
+- **Version:** 1.2.0
 - **Primary artifact:** `dist/index.html`
 - **Runtime model:** fully client-side; no application-server upload
 - **Network policy:** `connect-src 'none'`
@@ -17,7 +17,7 @@
 - Face detection exposes simple face-size and confidence presets first; numeric/NMS controls remain under Advanced settings.
 - Detection settings and mask review share the right column on desktop and open as bottom sheets on phones.
 - Edit in the mask list brings the selected outline into view. Deletion from the list, canvas and Delete key participates in Undo and Redo. Each row discloses its explicitly labeled original-image crop under More.
-- Mobile editing surface is shown before secondary settings, with bottom-bar actions for Mask, Stamp, Settings, Masks and More. More contains Undo, Redo, Share and Clear.
+- Mobile editing surface is shown before secondary settings, with bottom-bar actions for Mask, Stamp, Settings, Masks and More. More contains Undo, Redo, Share and Clear. The list badge counts non-stamp masks. Placement instructions replace file metadata while a mobile placement tool is active.
 - Japanese/English switch is available without reloading.
 - Destructive clear action requires confirmation.
 - Save requires an explicit whole-image review acknowledgement before export.

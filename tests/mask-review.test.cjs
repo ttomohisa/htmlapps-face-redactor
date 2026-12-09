@@ -242,7 +242,7 @@ function detector(h) {
   h.s.ort = { Tensor: function () {} }; h.s.session = { inputNames: ['input'], run: () => deferred };
   const pending = h.run('detect()');
   const result = { cls_8: { data: [1] }, obj_8: { data: [1] }, bbox_8: { data: [4,4,Math.log(4),Math.log(4)] }, kps_8: { data: Array(10).fill(3) } };
-  return { pending, resolve: () => resolve(result), reject: () => reject(new Error('controlled old-source failure')) };
+  return { pending, result, resolve: () => resolve(result), reject: () => reject(new Error('controlled old-source failure')) };
 }
 test('completed detection re-enables bulk controls without changing detection math', async () => {
   const h = harness([detected]); h.nodes.minface.value = '1'; const d = detector(h); assert.equal(h.nodes.enableAllMasks.disabled, true);
@@ -254,6 +254,23 @@ test('old detector success and failure cannot publish masks or history after rep
     const d = detector(h); h.run(boundary); const count = messages.length; d[outcome](); await d.pending;
     assert.equal(h.s.faces.length, 0, `${boundary} ${outcome}`); assert.equal(h.s.history.length, 0); assert.equal(h.s.future.length, 0); assert.equal(h.s.actionStart, null); assert.equal(h.s.busy, false); assert.equal(messages.length, count);
   }
+});
+
+test('auto-detect runs on the replacement after the previous inference finishes', async () => {
+  const h = harness([rect]);
+  h.nodes.minface.value = '1';
+  const previous = detector(h);
+  h.run('load({name:"next.png",type:"image/png",size:10})');
+  h.s.source = h.source;
+  h.run("$('auto').checked=true");
+  let calls = 0;
+  h.s.session.run = async () => { calls++; return {...previous.result, cls_8:{data:[0]}}; };
+  previous.resolve();
+  await previous.pending;
+  assert.equal(calls, 1);
+  assert.equal(h.s.detectionRan, true);
+  assert.equal(h.s.busy, false);
+  assert.equal(h.s.faces.length, 0);
 });
 
 test('two-touch end/cancel refreshes bulk availability after pinch cleanup', () => {

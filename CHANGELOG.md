@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 - 2026-12-09
 
+スマホの下部バーから設定とマスク一覧を開けるようにしました。「一覧」にはマスク件数が表示され、マスクやスタンプを選ぶと画像の上に操作方法が表示されます。読み込めないファイルは選び直せます。
+
+- Reset placement tools on file replacement and offer a retry for undecodable images or videos. Resume automatic detection when a replacement finishes loading during an earlier detection.
+- Close the Cloudflare preview through a verified default-branch workflow when a same-repository PR closes.
 - On phones, open settings and the mask list from the bottom editing bar in either orientation. Editing a listed mask returns to the preview. Undo and Redo are available under More.
 
 ## 1.1.0 - 2026-12-09
