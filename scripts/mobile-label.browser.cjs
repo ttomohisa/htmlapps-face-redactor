@@ -1,10 +1,42 @@
-// Focused layout regression. Camera, file decoding and exports are outside this wording-only test.
+// Phone editing, file replacement, Help and responsive layout regressions.
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const cfg={"language": "#languageToggle", "help": "#helpToggle", "modal": "#helpModal", "scroll": "#helpModal .help-scroll", "end": ".app-info > summary", "badge": "#localProcessingText", "hide": 720, "header": "#helpModal .help-head"};
 const evidence=path.resolve('test-results/mobile-label');
+async function checkEditingSheets(page){
+ const png=await page.evaluate(()=>{
+  const canvas=document.createElement('canvas');
+  canvas.width=160;canvas.height=120;
+  return canvas.toDataURL().split(',')[1];
+ });
+ await page.locator('#file').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ const settings=page.locator('#sheetSettings'),sheet=page.locator('#mobileSheet');
+ await settings.click();
+ assert.ok(await sheet.evaluate(el=>el.matches(':modal')));
+ await sheet.locator('[data-minface="12"]').click();
+ await sheet.locator('#sheetClose').click();
+ assert.ok(await settings.evaluate(el=>el===document.activeElement));
+ await settings.click();
+ assert.equal(await sheet.locator('[data-minface="12"]').getAttribute('aria-pressed'),'true');
+ await page.keyboard.press('Escape');
+ await page.locator('#mobileManual').click();
+ assert.ok(await page.locator('#placementHint').isVisible());
+ assert.equal(await page.locator('#mobileManual').getAttribute('aria-pressed'),'true');
+ await page.locator('#file').setInputFiles({name:'broken.png',mimeType:'image/png',buffer:Buffer.from('invalid image')});
+ await page.waitForFunction(()=>document.querySelector('#status').textContent.match(/Could not open|開けません/));
+ assert.ok(await page.locator('#canvasOpen').isVisible());
+ assert.equal(await page.locator('#export').isVisible(),false);
+ await page.locator('#file').setInputFiles({name:'retry.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ await settings.waitFor();
+ assert.equal(await page.locator('#mobileManual').getAttribute('aria-pressed'),'false');
+ await page.locator('#sheetMasks').click();
+ assert.ok(await sheet.locator('#facesSection').isVisible());
+ await page.setViewportSize({width:1200,height:800});
+ await sheet.waitFor({state:'hidden'});
+ assert.ok(await page.locator('.side-panels #facesSection').isVisible());
+}
 async function main(){
  fs.mkdirSync(evidence,{recursive:true});const browser=await chromium.launch();
  const viewports=[
@@ -55,6 +87,7 @@ async function main(){
  assert.ok(await page.locator(cfg.scroll).evaluate(el=>el.scrollWidth<=el.clientWidth+1),label+': license text fits');
  const header=await page.locator(cfg.header).boundingBox();assert.ok(header&&header.y>=0&&header.y+header.height<=height,label+': Help header visible');
  await page.keyboard.press('Escape');assert.equal(await page.locator(cfg.modal).isVisible(),false,label+': Escape closes Help');
+ if(hasTouch&&(width===320||width===844))await checkEditingSheets(page);
  assert.deepEqual(errors,[],label+': runtime errors');assert.deepEqual(requests,[],label+': external requests');console.log('PASS '+label);
  }catch(error){await page.screenshot({path:path.join(evidence,'failure-'+label+'.png')}).catch(()=>{});throw error;}finally{await context.close();}
  }}finally{await browser.close();}

@@ -23,6 +23,8 @@ jobs:
       - name: Build and verify repository
         shell: powershell
         run: .\scripts\check-repository.ps1
+      - name: Verify closed preview selection
+        run: node --test tests/closed-preview.test.cjs
       - name: Package release and compare versions
         id: package
         env:
