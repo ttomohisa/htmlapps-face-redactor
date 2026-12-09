@@ -22,7 +22,7 @@ const code = [
   section('const cfg=()=>', ' const msg='),
   section('function padded(f){', 'function drawBoxes(){'),
   section('function faceThumb(f){', 'function nms(a,t){'),
-  section('function nms(a,t){', "$('inputToggle').onclick="),
+  section('function nms(a,t){', "$('facesToggle').onclick="),
   section('canvas.onpointerup=', ";$('play').onclick="),
   section("for(const name of ['pointerup','pointercancel'])", "\ndocument.addEventListener('keydown'"),
   section('function saveExt(type){', 'function updateQuickEffect(){'),
@@ -35,7 +35,7 @@ function node() {
     classList: { add: x => classes.add(x), remove: x => classes.delete(x), contains: x => classes.has(x), toggle(x, on) { if (on ?? !classes.has(x)) { classes.add(x); return true; } classes.delete(x); return false; } },
     addEventListener(type, fn) { this.listeners[type] = fn; },
     click() { if (!this.disabled) this.onclick?.({ preventDefault() {}, stopPropagation() {} }); },
-    setAttribute() {}, removeAttribute() {}, load() {}, pause() {}, remove() {}, select() {}, focus() {}
+    setAttribute() {}, scrollIntoView() {}, removeAttribute() {}, load() {}, pause() {}, remove() {}, select() {}, focus() {}
   };
 }
 function fakeCanvas(w = 1, h = 1) {
@@ -58,15 +58,17 @@ function harness(initial = [], canvasFactory = nativeCanvas?.createCanvas || fak
   let markup = '';
   Object.defineProperty(get('faces'), 'innerHTML', { get: () => markup, set(text) {
     markup = text;
-    for (const kind of ['en', 'sel', 'del', 'download']) controls[kind] = [...text.matchAll(new RegExp('<(?:input|button)[^>]*data-' + kind + '=(\\d+)[^>]*>', 'g'))].map(m => Object.assign(node(), { dataset: { [kind]: m[1] }, checked: /\bchecked\b/.test(m[0]), disabled: /\bdisabled\b/.test(m[0]) }));
+    for (const kind of ['en', 'sel', 'del', 'more', 'download']) controls[kind] = [...text.matchAll(new RegExp('<(?:input|button)[^>]*data-' + kind + '=(\\d+)[^>]*>', 'g'))].map(m => Object.assign(node(), { dataset: { [kind]: m[1] }, checked: /\bchecked\b/.test(m[0]), disabled: /\bdisabled\b/.test(m[0]) }));
   } });
-  const document = { querySelectorAll: s => controls[s.match(/data-(\w+)/)?.[1]] || [], body: { append() {} }, createElement(tag) {
+  const listControls = selector => [...selector.matchAll(/data-(\w+)/g)].flatMap(([,key]) => controls[key] || []);
+  get('faces').querySelectorAll = listControls;
+  const document = { querySelectorAll: listControls, body: { append() {} }, createElement(tag) {
     if (tag === 'canvas') return createCanvas(1, 1);
     if (tag === 'a') return Object.assign(node(), { click() { downloads.push(this); } });
     throw Error(tag);
   } };
   let objectId = 0;
-  const s = { canvas, ctx, source, sourceType: 'image', video: node(), faces: copy(initial), selected: -1, detectionRan: false, history: [], future: [], actionStart: null, drag: null, moveDrag: null, panDrag: null, pinch: null, touchPoints: new Map(), busy: false, manualMode: false, stampMode: false, sourceBaseName: 'synthetic', overlayImage: null, overlayUrl: null, currentUrl: 'source:initial', loop: 0, videoFrame: 0, appLanguage: 'en', session: null,
+  const s = { canvas, ctx, source, sourceType: 'image', video: node(), faces: copy(initial), selected: -1, detectionRan: false, history: [], future: [], actionStart: null, drag: null, moveDrag: null, panDrag: null, pinch: null, touchPoints: new Map(), busy: false, manualMode: false, stampMode: false, zoom: 1, sourceBaseName: 'synthetic', overlayImage: null, overlayUrl: null, currentUrl: 'source:initial', loop: 0, videoFrame: 0, appLanguage: 'en', session: null,
     $: get, document, tr: (ja, en) => s.appLanguage === 'ja' ? ja : en,
     // Overlay behavior is executed separately in dialog-layout.test.cjs; this adapter keeps the mask-engine harness scoped.
     openAuditModal(id) { get(id).classList.remove('hidden'); }, closeAuditModal(id) { get(id).classList.add('hidden'); },
@@ -118,6 +120,61 @@ test('no-op bulk and checkbox events preserve Redo and selection creates no hist
     if (masks[0] === rect) { h.toggle(0, true); h.controls.sel[0].click(); assert.equal(h.s.history.length, 0); assert.equal(h.s.future.length, 1); }
   }
 });
+test('row Edit centers a clipped mask at the current zoom and moves focus to the preview', () => {
+  const h = harness([rect, detected]);
+  const viewport = { left: 0, right: 300, top: 0, bottom: 200, width: 300, height: 200 };
+  const clipped = { left: 400, right: 440, top: 140, bottom: 180, width: 40, height: 40 };
+  const area = h.s.$('canvasArea');
+  area.getBoundingClientRect = () => viewport;
+  h.s.stage.querySelector = () => ({ getBoundingClientRect: () => clipped });
+  let scrolled = false, focused = false, zoomApplied = false;
+  area.focus = () => { focused = true; };
+  area.scrollIntoView = () => { scrolled = true; };
+  Object.assign(h.s, { zoom: 2, panX: 0, panY: 0, applyZoom: () => { zoomApplied = true; } });
+  h.controls.sel[1].click();
+  assert.equal(h.s.selected, 1);
+  assert.deepEqual([h.s.panX, h.s.panY], [-270, -60]);
+  assert.ok(zoomApplied && focused && scrolled);
+  assert.equal(h.s.history.length, 0);
+});
+
+test('raw crop actions are inside the initially hidden disclosure and identify the original', () => {
+  const h = harness([detected, rect]);
+  for (const [i, label] of ['Save original unredacted face', 'Save original unredacted region'].entries()) {
+    const markup = h.nodes.faces.innerHTML;
+    assert.ok(markup.includes(`aria-expanded="false" aria-controls="face-extra-${i}"`));
+    assert.ok(markup.includes(`id="face-extra-${i}" hidden><button type="button" data-download=${i}>${label}</button>`));
+  }
+});
+
+test('list deletion, Undo and Redo preserve mask order, enabled state and the selected object', () => {
+  const h = harness([rect, stamp, detected]);
+  h.s.selected = 2;
+  const before = h.state();
+  h.controls.del[0].click();
+  assert.deepEqual(h.state(), { faces: [stamp, detected], selected: 1 });
+  h.nodes.undo.click(); assert.deepEqual(h.state(), before);
+  h.nodes.redo.click(); assert.deepEqual(h.state(), { faces: [stamp, detected], selected: 1 });
+  h.controls.del[0].click();
+  assert.deepEqual(h.state(), { faces: [stamp], selected: -1 });
+  h.nodes.undo.click();
+  assert.deepEqual(h.state(), { faces: [stamp, detected], selected: 1 });
+});
+
+test('deleting after Undo clears Redo, while busy and stale deletion requests preserve it', () => {
+  const h = harness([rect, detected]);
+  h.draw(); h.nodes.undo.click();
+  const before = h.state();
+  h.s.busy = true; h.run('updateReviewSummary()');
+  assert.equal(h.controls.del[0].disabled, true);
+  h.run('removeMask(0)'); h.s.busy = false; h.run('removeMask(99);updateReviewSummary()');
+  assert.deepEqual(h.state(), before);
+  assert.equal(h.s.future.length, 1);
+  h.controls.del[0].click();
+  assert.equal(h.s.future.length, 0);
+  assert.deepEqual(h.state().faces, [detected]);
+});
+
 test('bulk after Undo invalidates Redo only when there is an actual mask edit', () => {
   const h = harness([rect, detected]); h.toggle(0, false); h.nodes.undo.click(); assert.equal(h.s.future.length, 1); h.bulk(); assert.equal(h.s.future.length, 0); assert.equal(h.s.history.length, 1);
 });

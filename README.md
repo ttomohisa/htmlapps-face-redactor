@@ -37,9 +37,9 @@ Just [open the demo](https://ttomohisa.github.io/htmlapps-face-redactor/face-red
 
 ### Use the download file
 
-1. Download [face-redactor.html](https://github.com/ttomohisa/htmlapps-face-redactor/blob/main/face-redactor.html).
+1. Download the regular or self-extracting HTML from the assets on the [latest release](https://github.com/ttomohisa/htmlapps-face-redactor/releases/latest).
 2. Open it in a current Chromium-based browser, Firefox, or Safari.
-3. Add an image and start editing. A local web server is not required for the checked-in standalone file.
+3. Add an image and start editing. A local web server is not required for the downloaded HTML file.
 
 ### Build the standalone files
 
@@ -65,9 +65,9 @@ dist/
 1. Add an image with the file picker, drag and drop, or clipboard paste.
 2. Choose **Face size** and **Detection confidence**, then run **Find faces**. Start with Standard for both.
 3. For small or distant faces, try **Small faces (12 px)**. Use **More faces** when you want more candidates.
-4. Add a manual mask from the canvas editing panel for anything the detector missed.
-5. In the same panel, choose pixelation, blur, fill, or another effect and adjust the visible controls.
-6. Review both the **Faces & masks** list and the whole image.
+4. For anything the detector missed, choose **Add Mask** below the preview (or **Mask** in the phone action bar), then drag over the image.
+5. In the panel below the preview, choose pixelation, blur, fill, or another effect and adjust the visible controls.
+6. Compare the **Faces & masks** list with the whole image to check for missed faces. The list appears on the right on desktop and below the preview and detection settings on narrow screens.
 7. Press **Save image** and set the output filename, JPEG / PNG / WebP format, quality, and output size.
 8. Confirm **I reviewed the whole image** before saving. On supported devices, Share is available from More.
 
@@ -85,7 +85,11 @@ A smaller value can find more distant faces, but may also increase processing ti
 
 ### Manual masks
 
-Use **Add Mask** whenever automatic detection misses a face or when you want to hide something other than a face. Drag on the image to create a mask, then move or resize it directly on the canvas. Individual masks can also be enabled, disabled, or removed from the mask list. **Enable all masks** restores every disabled non-stamp mask in one action. The review pane shows enabled and disabled counts. Individual checkbox changes and Enable all masks can be undone and redone; stamps are not changed. Counts describe mask state, not whether every face or identifying detail is covered. Always review the whole image.
+Use **Add Mask** whenever automatic detection misses a face or when you want to hide something other than a face. Drag on the image to create a mask, then move or resize it directly on the canvas. Choose **Edit** in the mask list to bring its blue outline into view. Individual masks can be enabled, disabled, or deleted. Use **Undo** to restore a deleted mask.
+
+To save the original face or manually marked region, open **More** on its row and choose **Save original unredacted face** or **Save original unredacted region**. To save the full redacted image, use **Save image** in the header.
+
+**Enable all masks** restores every disabled non-stamp mask in one action. The review pane shows enabled and disabled counts. Individual checkbox changes and Enable all masks can be undone and redone; stamps are not changed. Counts describe mask state, not whether every face or identifying detail is covered. Always review the whole image.
 
 ### Keyboard shortcuts
 
@@ -116,7 +120,7 @@ Use **Add Mask** whenever automatic detection misses a face or when you want to 
    └─ build-standalone.yml          # CI build validation
 ```
 
-Keep `face-redactor.html` in sync with `src/index.template.html` when making source changes.
+After editing `src/index.template.html`, rebuild and copy `dist/index.html` to `face-redactor.html`. Open **Help & notes** → **About this app** to see the UTC build time and read the licenses offline.
 
 ### Build
 
@@ -139,6 +143,10 @@ To build only `dist/index.html` and skip the self-extracting version:
 ```
 
 ONNX Runtime Web and the YuNet model are already embedded in the source HTML. The ONNX Runtime WASM payload is stored as gzip-compressed Base64 and decompressed locally at startup with the browser `DecompressionStream` API.
+
+### Releases
+
+Increase the version in `app.config.json`, add its release notes under the matching version in `CHANGELOG.md`, and merge into `main`. After verification, the build workflow tags the merged commit as `v<version>` and publishes both HTML variants, the distribution ZIP and `SHA256SUMS.txt` on GitHub Releases. Changes with the same version run the normal build. To resume interrupted publication, rerun the failed jobs from the original **Build standalone HTML** workflow run.
 
 ## Privacy and runtime network protection
 

@@ -1,7 +1,7 @@
 # App specification
 
 - **Name:** Face Redactor / 顔ぼかし
-- **Version:** 1.0.3
+- **Version:** 1.1.0
 - **Primary artifact:** `dist/index.html`
 - **Runtime model:** fully client-side; no application-server upload
 - **Network policy:** `connect-src 'none'`
@@ -12,10 +12,11 @@
 ## UX rules
 
 - Light theme only.
-- The workflow is presented as four steps: Add media → Find faces → Edit → Review & save.
-- Common editing actions live beside the canvas; duplicate effect controls are not shown in the header or side panels.
+- The opening view offers one file picker with drop and paste support. A short guide explains detection, manual editing and review before saving.
+- The editing toolbar sits below the canvas. Zoom and file replacement are above the canvas, and the video timeline stays with the preview.
 - Face detection exposes simple face-size and confidence presets first; numeric/NMS controls remain under Advanced settings.
-- The right pane is dedicated to reviewing faces and masks.
+- Detection settings and mask review share the right column on desktop and follow the preview on narrow screens.
+- Edit in the mask list brings the selected outline into view. Deletion from the list, canvas and Delete key participates in Undo and Redo. Each row discloses its explicitly labeled original-image crop under More.
 - Mobile editing surface is shown before secondary settings, with four primary bottom-bar actions and overflow for Redo / Share / Clear.
 - Japanese/English switch is available without reloading.
 - Destructive clear action requires confirmation.
@@ -25,11 +26,11 @@
 ## Header normalization (1.0.1)
 
 - The language button shows EN in Japanese and JA in English. Its title and accessible name describe the destination in the current UI language.
-- Help retains its localized title and accessible name; the header version matches the app configuration.
+- The circled question mark opens Help with a localized accessible name. About this app shows the version, license and UTC build time, with expandable sections for the app license and third-party licenses. The desktop footer shows the version with a leading v. Hide the footer on narrow screens and when a phone is held in landscape. About this app is available in both orientations.
 
 ## Responsive Help, Clear and Save overlays
 
-Help and Clear session sit above the header and mobile actions, isolate the background with its prior inert and scroll-lock states restored afterward, confine Tab/Shift+Tab, and dismiss on Escape or a direct backdrop press. Help returns to its trigger; Clear returns to the current visible More trigger when its closed-menu item cannot receive focus. Newer modal ownership suppresses stale focus return. The narrow header keeps the version visible.
+Help and Clear session sit above the header and mobile actions, isolate the background with its prior inert and scroll-lock states restored afterward, confine Tab/Shift+Tab, and dismiss on Escape or a direct backdrop press. Help returns to its trigger; Clear returns to the current visible More trigger when its closed-menu item cannot receive focus. Newer modal ownership suppresses stale focus return. Confirming Clear returns focus to the initial file picker.
 
 Save shares the same focus, background-isolation and dismissal lifecycle, returning to the visible export trigger or a visible fallback. Its title and actions stay outside a viewport-bounded scrolling body so review and output settings remain reachable at high zoom. The explicit whole-image acknowledgement and filename, format, quality and scale controls are preserved.
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 - 2026-12-09
+
+顔ぼかしの開始画面と編集画面をBrowser Kittyのデザインに統一しました。スマホでも顔の検出、手動マスクの調整、保存前の確認を行えます。
+
+- Choose, drop or paste a file from the opening screen. The editor groups zoom above the preview, effects below it, and detection and mask review alongside it or below it on a phone.
+- Choose **Edit** in the mask list to bring its outline into view. Undo and redo cover deletion from the list, canvas and keyboard.
+- Save an original face or region from its explicitly labeled **More** action. Use the header's Save action for the full redacted image.
+- Open the question-mark button for bilingual Help, the UTC build time and offline licenses. The informational footer is hidden on phones in both orientations.
+- Publish versioned standalone HTML, self-extracting HTML, the full distribution ZIP and SHA-256 checksums from the verified release commit.
+
 ## 1.0.3 - 2026-10-10
 
 - Keep Help and Clear above the header and mobile action bar, with background interaction/scroll isolation and keyboard focus confinement.
@@ -9,16 +19,7 @@
 - Restore export focus after Save and remove deferred filename selection that could override newer focus.
 - Clear the render canvas before drawing the source, preserving unmasked alpha through repeated previews, estimates and saves.
 
-## 1.0.2 - 2026-10-09
-
-- Add a genuine English screenshot for the app catalog and documentation.
-
-## 1.0.1 - 2026-10-07
-
-- Normalize the header language switch to EN / JA with localized destination tooltips and accessible names.
-- Keep Help labels localized and synchronize the three-part app version without changing local-processing behavior.
-
-## Unreleased
+### Earlier changes included in 1.0.3
 
 - Added Enable all masks and enabled/disabled counts in the bilingual mask review pane. Stamps are excluded; counts do not certify complete coverage.
 - Made individual checkbox and bulk enabled-state edits undoable in one step, while preserving Redo for no-ops.
@@ -49,6 +50,15 @@
 - Completed Japanese localization across controls, dialogs, status messages, tooltips, face lists, and mobile actions.
 - Reworked the smartphone layout using the htmlapps-template mobile visual language: light cards, compact sticky header, and a bottom editing action bar.
 - Added quick face-detection controls with Smallest face presets (12 / 24 / 48 px), confidence presets, and one-tap re-detection.
+
+## 1.0.2 - 2026-10-09
+
+- Add a genuine English screenshot for the app catalog and documentation.
+
+## 1.0.1 - 2026-10-07
+
+- Normalize the header language switch to EN / JA with localized destination tooltips and accessible names.
+- Keep Help labels localized and synchronize the three-part app version without changing local-processing behavior.
 
 ## 1.0.0
 
