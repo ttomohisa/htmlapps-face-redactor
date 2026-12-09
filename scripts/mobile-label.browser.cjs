@@ -7,11 +7,19 @@ const cfg={"language": "#languageToggle", "help": "#helpToggle", "modal": "#help
 const evidence=path.resolve('test-results/mobile-label');
 async function main(){
  fs.mkdirSync(evidence,{recursive:true});const browser=await chromium.launch();
- try{for(const language of ['ja','en'])for(const [width,height]of [[1360,900],[320,568],[393,252]]){
- const context=await browser.newContext({viewport:{width,height},locale:language,reducedMotion:'reduce'});
+ const viewports=[
+  {width:1360,height:900,hasTouch:false,showFooter:true},
+  {width:320,height:568,hasTouch:true,showFooter:false},
+  {width:393,height:252,hasTouch:true,showFooter:false},
+  {width:844,height:390,hasTouch:true,showFooter:false},
+  {width:844,height:390,hasTouch:false,showFooter:true},
+  {width:1024,height:768,hasTouch:true,showFooter:true}
+ ];
+ try{for(const language of ['ja','en'])for(const {width,height,hasTouch,showFooter} of viewports){
+ const context=await browser.newContext({viewport:{width,height},hasTouch,locale:language,reducedMotion:'reduce'});
  // Exercise the app's real no-camera fallback without requesting device access.
  if(cfg.noCamera)await context.addInitScript(()=>Object.defineProperty(navigator,'mediaDevices',{value:undefined}));
- const page=await context.newPage(),errors=[],requests=[],label=`${language}-${width}x${height}`;
+ const page=await context.newPage(),errors=[],requests=[],label=`${language}-${width}x${height}-${hasTouch?"touch":"mouse"}`;
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
  try{
  await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);
@@ -23,7 +31,7 @@ async function main(){
  assert.equal(await badge.isVisible(),width>cfg.hide,label+': existing badge visibility');
  if(width>cfg.hide)assert.ok(await badge.evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return r.left>=p.left-1&&r.right<=p.right+1;}),label+': label fits');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+': page width');
- assert.equal(await page.locator('footer #footerVersion').isVisible(),true,label+': footer version available');
+ assert.equal(await page.locator('body > footer').isVisible(),showFooter,label+': footer visibility');
  const title=await page.locator('header h1').boundingBox();
  assert.ok(title&&title.width>0&&title.x+title.width<=width,label+': header title fits');
  assert.equal(await page.locator('#canvasOpen').isVisible(),true,label+': initial file picker');

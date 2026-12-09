@@ -86,6 +86,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 .footer-link{color:inherit;text-decoration:none}
 .footer-link:hover{text-decoration:underline}
 .footer-link svg{width:16px;height:16px}
+@media (max-width:720px), (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+  body>footer{display:none}
+}
 .preview-content{min-width:0}
 .preview-meta{justify-content:space-between;gap:10px;min-height:45px;padding:6px 14px}
 #meta{min-width:0;overflow-wrap:anywhere;font-size:12px;color:var(--muted)}
@@ -302,7 +305,7 @@ html.modal-open,body.modal-open{overflow:hidden!important}
   <dl class="about-list">
     <div class="about-row"><dt data-ja="バージョン" data-en="Version">バージョン</dt><dd id="buildVersion">1.0.3</dd></div>
     <div class="about-row"><dt data-ja="ライセンス" data-en="License">ライセンス</dt><dd>MIT License</dd></div>
-    <div class="about-row"><dt data-ja="生成日時" data-en="Built at">生成日時</dt><dd id="builtAt">2026-12-08 23:13 UTC</dd></div>
+    <div class="about-row"><dt data-ja="生成日時" data-en="Built at">生成日時</dt><dd id="builtAt">2026-12-09 00:59 UTC</dd></div>
   </dl>
   <details class="license-details">
     <summary data-ja="ライセンス全文" data-en="Full license text">ライセンス全文</summary>

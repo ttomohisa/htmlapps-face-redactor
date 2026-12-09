@@ -25,7 +25,7 @@
 ## Header normalization (1.0.1)
 
 - The language button shows EN in Japanese and JA in English. Its title and accessible name describe the destination in the current UI language.
-- The circled question mark opens Help with a localized accessible name. About this app shows the version, license and UTC build time, with expandable sections for the app license and third-party licenses. The footer shows the version with a leading v.
+- The circled question mark opens Help with a localized accessible name. About this app shows the version, license and UTC build time, with expandable sections for the app license and third-party licenses. The desktop footer shows the version with a leading v. Hide the footer on narrow screens and when a phone is held in landscape. About this app is available in both orientations.
 
 ## Responsive Help, Clear and Save overlays
 

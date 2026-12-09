@@ -22,7 +22,7 @@
 
 - Match the Large Print Tiler help button and About this app panel, including the UTC build time and offline license texts.
 
-- Adopt the Browser Kitty layout with a single drop area, a short bilingual guide, a compact header, and version/license information in the footer and Help.
+- Adopt the Browser Kitty layout with a single drop area, a short bilingual guide, a compact header, and version/license information in the desktop footer and Help. Hide the footer on phones in both orientations.
 - Put editing and zoom controls outside the image. Keep detection settings and mask review together on desktop and below the preview on phones.
 
 - Added Enable all masks and enabled/disabled counts in the bilingual mask review pane. Stamps are excluded; counts do not certify complete coverage.
