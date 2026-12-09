@@ -67,7 +67,7 @@ dist/
 3. For small or distant faces, try **Small faces (12 px)**. Use **More faces** when you want more candidates.
 4. For anything the detector missed, choose **Add Mask** below the preview (or **Mask** in the phone action bar), then drag over the image.
 5. In the panel below the preview, choose pixelation, blur, fill, or another effect and adjust the visible controls.
-6. Compare the **Faces & masks** list with the whole image to check for missed faces. The list appears on the right on desktop and below the preview and detection settings on narrow screens.
+6. Compare the **Faces & masks** list with the whole image to check for missed faces. The list appears on the right on desktop. On phones, tap **Masks** in the bottom bar to open the list.
 7. Press **Save image** and set the output filename, JPEG / PNG / WebP format, quality, and output size.
 8. Confirm **I reviewed the whole image** before saving. On supported devices, Share is available from More.
 

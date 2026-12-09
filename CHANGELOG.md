@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- On phones, open settings and the mask list from the bottom editing bar in either orientation. Editing a listed mask returns to the preview. Undo and Redo are available under More.
+
 ## 1.1.0 - 2026-12-09
 
 顔ぼかしの開始画面と編集画面をBrowser Kittyのデザインに統一しました。スマホでも顔の検出、手動マスクの調整、保存前の確認を行えます。
