@@ -20,6 +20,8 @@
 
 ## Unreleased
 
+- Move unredacted face and region downloads into each row’s More actions, bring selected masks into view from Edit, and support Undo and Redo for list and keyboard deletion.
+
 - Match the Large Print Tiler help button and About this app panel, including the UTC build time and offline license texts.
 
 - Adopt the Browser Kitty layout with a single drop area, a short bilingual guide, a compact header, and version/license information in the desktop footer and Help. Hide the footer on phones in both orientations.

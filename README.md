@@ -85,7 +85,11 @@ A smaller value can find more distant faces, but may also increase processing ti
 
 ### Manual masks
 
-Use **Add Mask** whenever automatic detection misses a face or when you want to hide something other than a face. Drag on the image to create a mask, then move or resize it directly on the canvas. Individual masks can also be enabled, disabled, or removed from the mask list. **Enable all masks** restores every disabled non-stamp mask in one action. The review pane shows enabled and disabled counts. Individual checkbox changes and Enable all masks can be undone and redone; stamps are not changed. Counts describe mask state, not whether every face or identifying detail is covered. Always review the whole image.
+Use **Add Mask** whenever automatic detection misses a face or when you want to hide something other than a face. Drag on the image to create a mask, then move or resize it directly on the canvas. Choose **Edit** in the mask list to bring its blue outline into view. Individual masks can be enabled, disabled, or deleted. Use **Undo** to restore a deleted mask.
+
+To save the original face or manually marked region, open **More** on its row and choose **Save original unredacted face** or **Save original unredacted region**. To save the full redacted image, use **Save image** in the header.
+
+**Enable all masks** restores every disabled non-stamp mask in one action. The review pane shows enabled and disabled counts. Individual checkbox changes and Enable all masks can be undone and redone; stamps are not changed. Counts describe mask state, not whether every face or identifying detail is covered. Always review the whole image.
 
 ### Keyboard shortcuts
 

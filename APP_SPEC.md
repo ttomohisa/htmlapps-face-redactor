@@ -16,6 +16,7 @@
 - The editing toolbar sits below the canvas. Zoom and file replacement are above the canvas, and the video timeline stays with the preview.
 - Face detection exposes simple face-size and confidence presets first; numeric/NMS controls remain under Advanced settings.
 - Detection settings and mask review share the right column on desktop and follow the preview on narrow screens.
+- Edit in the mask list brings the selected outline into view. Deletion from the list, canvas and Delete key participates in Undo and Redo. Each row discloses its explicitly labeled original-image crop under More.
 - Mobile editing surface is shown before secondary settings, with four primary bottom-bar actions and overflow for Redo / Share / Clear.
 - Japanese/English switch is available without reloading.
 - Destructive clear action requires confirmation.
