@@ -37,7 +37,7 @@ GitHub Pages から最初のHTMLを取得した後、顔検出・マスク編集
 
 ### HTMLファイルをそのまま使う
 
-1. [face-redactor.html](https://github.com/ttomohisa/htmlapps-face-redactor/blob/main/face-redactor.html) をダウンロードします。
+1. [最新リリース](https://github.com/ttomohisa/htmlapps-face-redactor/releases/latest) の Assets から通常版HTMLまたは自己展開版HTMLをダウンロードします。
 2. Chromium系ブラウザ、Firefox、Safariなどの現在のブラウザで開きます。
 3. 画像を追加して編集を開始します。チェックイン済みの単一HTMLを使う場合、ローカルWebサーバーは不要です。
 
@@ -143,6 +143,10 @@ PowerShellから直接実行する場合：
 ```
 
 ONNX Runtime Web と YuNet モデルは編集元HTMLへすでに内包されています。ONNX Runtime のWASMはgzip圧縮したBase64として内包し、起動時にブラウザの `DecompressionStream` APIで端末内展開します。
+
+### リリース
+
+`app.config.json` のバージョンを上げ、同じバージョンの見出しと変更内容を `CHANGELOG.md` に追加して `main` にマージします。ビルドと検証が成功すると、そのコミットに `v<バージョン>` タグが作られ、通常版HTML・自己展開版HTML・配布用ZIP・`SHA256SUMS.txt` がGitHub Releaseで公開されます。同じバージョンの変更は通常のビルドのみです。公開が途中で止まった場合は、そのマージの **Build standalone HTML** ワークフローで失敗したジョブを再実行してください。
 
 ## プライバシーと通信防止
 

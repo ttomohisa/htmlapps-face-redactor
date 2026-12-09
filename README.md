@@ -37,9 +37,9 @@ Just [open the demo](https://ttomohisa.github.io/htmlapps-face-redactor/face-red
 
 ### Use the download file
 
-1. Download [face-redactor.html](https://github.com/ttomohisa/htmlapps-face-redactor/blob/main/face-redactor.html).
+1. Download the regular or self-extracting HTML from the assets on the [latest release](https://github.com/ttomohisa/htmlapps-face-redactor/releases/latest).
 2. Open it in a current Chromium-based browser, Firefox, or Safari.
-3. Add an image and start editing. A local web server is not required for the checked-in standalone file.
+3. Add an image and start editing. A local web server is not required for the downloaded HTML file.
 
 ### Build the standalone files
 
@@ -143,6 +143,10 @@ To build only `dist/index.html` and skip the self-extracting version:
 ```
 
 ONNX Runtime Web and the YuNet model are already embedded in the source HTML. The ONNX Runtime WASM payload is stored as gzip-compressed Base64 and decompressed locally at startup with the browser `DecompressionStream` API.
+
+### Releases
+
+Increase the version in `app.config.json`, add its release notes under the matching version in `CHANGELOG.md`, and merge into `main`. After verification, the build workflow tags the merged commit as `v<version>` and publishes both HTML variants, the distribution ZIP and `SHA256SUMS.txt` on GitHub Releases. Changes with the same version run the normal build. To resume interrupted publication, rerun the failed jobs from the original **Build standalone HTML** workflow run.
 
 ## Privacy and runtime network protection
 
