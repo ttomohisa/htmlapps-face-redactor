@@ -7,3 +7,7 @@ Public HTTP and browser checks run against the deployed URL on separate runners 
 No Codex Security scan or paid scanning workflow is introduced.
 
 Closing a PR runs the read-only **PR preview closed** notification. **Cleanup PR preview** runs from the default branch and checks the PR state, repository, base and head before deleting its preview. It shares the deployment concurrency group and repeats the check immediately before deletion. To recover an older missed cleanup, run **Cleanup PR preview** manually on `main` with the closed PR number.
+
+## Public browser checks
+
+The trusted read-only check compares the served HTML with the SHA-256 of the uploaded document. Chromium, Firefox and WebKit use fresh profiles at 320, 390 and 1360 px to check Japanese and English, opening and closing Help, horizontal overflow, browser errors and unexpected network requests. See **PR preview browser tests** on the PR head commit and the linked Actions run. Failed browser cases save available screenshots for seven days. Trusted workflow changes apply to subsequent PRs after landing on the default branch.

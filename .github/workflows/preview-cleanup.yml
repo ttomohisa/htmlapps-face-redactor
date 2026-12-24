@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 10
     concurrency:
       group: cloudflare-pr-preview-${{ needs.resolve.outputs.number }}
-      cancel-in-progress: false
+      queue: max
     steps:
     - name: Checkout immutable trusted workflow revision
       uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
