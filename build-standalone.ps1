@@ -43,6 +43,7 @@ $OutDir = Split-Path -Parent $OutputPath
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 $html = [System.IO.File]::ReadAllText($Source, [System.Text.Encoding]::UTF8)
+$html = & (Join-Path $Root 'scripts/expand-app-info.ps1') -Template $html
 # Stamp the distributable once so the same UTC time is visible offline and in the self-extracting copy.
 $builtAt = [DateTime]::UtcNow.ToString("yyyy-MM-dd HH:mm 'UTC'", [Globalization.CultureInfo]::InvariantCulture)
 $html = $html.Replace('<!--BUILD_TIME_UTC-->&#8212;', $builtAt)

@@ -197,3 +197,7 @@ Run `node --test tests/mask-review.test.cjs` with Node.js 20 or later. These tes
 For real synthetic preview and decoded-PNG checks, install `@napi-rs/canvas` in a separate test-tools directory and set `FACE_REDACTOR_CANVAS` to its resolved module path before running the same command. Without that optional test-only module, the PNG test is explicitly skipped. Set `FACE_REDACTOR_HTML` to test `face-redactor.html`, `dist/index.html`, or `dist/index.self-extract.html`; the test unpacks the latter. No runtime dependency is added to the app.
 
 This suite does not validate browser layout, touch routing, model accuracy, or redaction completeness. JPEG/WebP encoding and browser download/share behavior require separate browser QA.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.

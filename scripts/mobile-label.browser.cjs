@@ -60,10 +60,10 @@ async function main(){
  if(await page.locator('html').getAttribute('lang')!==language)await page.locator(langButton).click();
  const badge=page.locator(cfg.badge);
  assert.equal((await badge.textContent()).trim(),language==='ja'?'完全ローカル処理':'Fully local processing');
- assert.equal(await badge.isVisible(),width>cfg.hide,label+': existing badge visibility');
- if(width>cfg.hide)assert.ok(await badge.evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return r.left>=p.left-1&&r.right<=p.right+1;}),label+': label fits');
+ assert.equal(await badge.isVisible(),page.viewportSize().width > 820 && (width>cfg.hide),label+': existing badge visibility');
+ if (await badge.isVisible())assert.ok(await badge.evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return r.left>=p.left-1&&r.right<=p.right+1;}),label+': label fits');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+': page width');
- assert.equal(await page.locator('body > footer').isVisible(),showFooter,label+': footer visibility');
+ assert.equal(await page.locator('body > footer').isVisible(),page.viewportSize().width > 820,label+': footer visibility');
  const title=await page.locator('header h1').boundingBox();
  assert.ok(title&&title.width>0&&title.x+title.width<=width,label+': header title fits');
  assert.equal(await page.locator('#canvasOpen').isVisible(),true,label+': initial file picker');
