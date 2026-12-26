@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 - 2026-12-26
+
+- Refresh status and toast text on language changes without repeating face detection or changing the detected count.
+
 ## Unreleased
 
 - PCのフッターに版と本体ライセンスを表示。ヘルプ末尾から版、ソースコードの入手先、ライセンス原文をオフラインで確認できるようにしました。

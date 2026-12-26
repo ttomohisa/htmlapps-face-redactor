@@ -55,7 +55,7 @@ for (const file of files) {
     const functionStart = html.indexOf('function applyLanguage(');
     assert.ok(functionStart >= 0);
     const body = objectBlock(html, html.indexOf('{', functionStart)).slice(1);
-    const endMarker = face ? 'if(!busy' : cutter ? 'els.setStartCurrent' : appId === 'video-speed-changer' ? 'document.title =' : 'document.title=';
+    const endMarker = face ? 'renderStatus();' : cutter ? 'els.setStartCurrent' : appId === 'video-speed-changer' ? 'document.title =' : 'document.title=';
     const end = body.indexOf(endMarker);
     assert.ok(end > 0, 'header localization boundary exists');
     const code = body.slice(0, end);
