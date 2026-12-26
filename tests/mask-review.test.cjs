@@ -19,7 +19,7 @@ function section(start, end) {
 }
 const code = [
   section('function snapshot(){', 'function applyZoom(){'),
-  section('const cfg=()=>', ' const msg='),
+  section('const cfg=()=>', ' let currentMessage='),
   section('function padded(f){', 'function drawBoxes(){'),
   section('function faceThumb(f){', 'function nms(a,t){'),
   section('function nms(a,t){', "$('facesToggle').onclick="),
