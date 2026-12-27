@@ -1,7 +1,7 @@
 # App specification
 
 - **Name:** Face Redactor / 顔ぼかし
-- **Version:** 1.2.1
+- **Version:** 1.2.2
 - **Primary artifact:** `dist/index.html`
 - **Runtime model:** fully client-side; no application-server upload
 - **Network policy:** `connect-src 'none'`
@@ -51,3 +51,7 @@ The Japanese label 完全ローカル処理 uses the English text Fully local pr
 ## v1.2.1 — Interaction requirements
 
 Refresh status and toast text on language changes without repeating face detection or changing the detected count.
+
+## v1.2.2 — Interaction requirements
+
+When another image or video cannot be opened, the current source, masks and edit history stay available. Confirm before replacing manual edits.

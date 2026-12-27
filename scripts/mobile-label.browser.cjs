@@ -11,6 +11,11 @@ async function checkEditingSheets(page){
   canvas.width=160;canvas.height=120;
   return canvas.toDataURL().split(',')[1];
  });
+ // A first load error must still return to the picker. A replacement error must keep the active edit.
+ await page.locator('#file').setInputFiles({name:'broken.png',mimeType:'image/png',buffer:Buffer.from('invalid image')});
+ await page.waitForFunction(()=>document.querySelector('#status').textContent.match(/Could not open|開けません/));
+ assert.ok(await page.locator('#canvasOpen').isVisible());
+ assert.equal(await page.locator('#export').isVisible(),false);
  await page.locator('#file').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
  const settings=page.locator('#sheetSettings'),sheet=page.locator('#mobileSheet');
  await settings.click();
@@ -25,10 +30,14 @@ async function checkEditingSheets(page){
  assert.ok(await page.locator('#placementHint').isVisible());
  assert.equal(await page.locator('#mobileManual').getAttribute('aria-pressed'),'true');
  await page.locator('#file').setInputFiles({name:'broken.png',mimeType:'image/png',buffer:Buffer.from('invalid image')});
- await page.waitForFunction(()=>document.querySelector('#status').textContent.match(/Could not open|開けません/));
- assert.ok(await page.locator('#canvasOpen').isVisible());
- assert.equal(await page.locator('#export').isVisible(),false);
+ await page.waitForFunction(()=>/previous edits|元の編集/.test(document.querySelector('#status').textContent));
+ assert.equal(await page.locator('#canvasOpen').isVisible(),false);
+ assert.ok(await page.locator('#canvasArea').evaluate(el=>el.classList.contains('has-file')));
+ assert.match(await page.locator('#meta').textContent(),/sample\.png/);
+ assert.equal(await page.locator('#mobileManual').getAttribute('aria-pressed'),'true');
+ assert.ok(await page.locator('#export').isEnabled());
  await page.locator('#file').setInputFiles({name:'retry.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ await page.waitForFunction(()=>document.querySelector('#meta').textContent.includes('retry.png'));
  await settings.waitFor();
  assert.equal(await page.locator('#mobileManual').getAttribute('aria-pressed'),'false');
  await page.locator('#sheetMasks').click();

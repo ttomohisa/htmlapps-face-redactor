@@ -192,10 +192,23 @@ test('busy detection and active gestures block bulk and checkbox edits without t
 test('history remains bounded to 60 enabled-state edits', () => {
   const h = harness([rect]); for (let i = 0; i < 70; i++) h.toggle(0, i % 2 === 1); assert.equal(h.s.history.length, 60); assert.equal(h.s.future.length, 0);
 });
-test('replacing media clears old masks and both history branches immediately, before decode', () => {
+function acceptImage(h) {
+  const next = h.images.at(-1);
+  next.naturalWidth = 100;
+  next.naturalHeight = 80;
+  h.s.window = { confirm: () => true };
+  h.s.requestAnimationFrame = () => 1;
+  h.s.navigator = {};
+  next.onload();
+  assert.equal(h.s.source, next);
+}
+test('only decoded and accepted media clears old masks and both history branches', () => {
   const h = harness([rect]); h.run('beginAction();faces.push({x:60,y:20,w:20,h:20,enabled:true});commitAction()'); h.nodes.undo.click(); assert.equal(h.s.future.length, 1);
   h.run('beginAction();faces[0].enabled=false;commitAction()'); assert.equal(h.s.history.length, 1);
-  h.run('load({name:"second.png",type:"image/png",size:10})'); h.nodes.undo.click(); h.nodes.redo.click();
+  h.run('load({name:"second.png",type:"image/png",size:10})');
+  assert.equal(h.s.history.length, 1);
+  assert.equal(h.s.source, h.source);
+  acceptImage(h); h.nodes.undo.click(); h.nodes.redo.click();
   assert.equal(h.s.faces.length, 0); assert.equal(h.s.history.length, 0); assert.equal(h.s.future.length, 0); assert.equal(h.s.actionStart, null);
 });
 test('clear session removes mask history and disables the action', () => {
@@ -228,10 +241,44 @@ test('preview pixels and decoded PNG match enabled-state Undo and Redo', { skip:
 });
 
 test('empty or unsupported replacements do not reset the current session', () => {
-  for (const file of [null, { name: 'notes.txt', type: 'text/plain', size: 10 }, { name: 'unknown', type: '', size: 0 }]) {
+  for (const file of [null, { name: 'notes.txt', type: 'text/plain', size: 10 }, { name: 'unknown', type: '', size: 0 }, { name: 'empty.png', type: 'image/png', size: 0 }, { name: 'empty.mp4', type: 'video/mp4', size: 0 }]) {
     const h = harness([rect]); h.toggle(0, false); const before = h.state(), url = h.s.currentUrl, source = h.s.source;
     h.s.nextFile = file; h.run('load(nextFile)'); assert.deepEqual(h.state(), before); assert.equal(h.s.history.length, 1); assert.equal(h.s.currentUrl, url); assert.equal(h.s.source, source);
   }
+});
+test('an unreadable or superseded replacement cannot erase a mask or release its source', () => {
+  const h = harness([rect]), revoked = [];
+  h.s.URL.revokeObjectURL = url => revoked.push(url);
+  h.toggle(0, false);
+  const before = h.state(), source = h.s.source;
+  h.s.nextFile = { name: 'other.png', type: 'image/png', size: 10 };
+  h.run('load(nextFile)');
+  const stale = h.images.at(-1).onload;
+  assert.deepEqual(h.state(), before);
+  h.run('load(nextFile)');
+  stale();
+  h.images.at(-1).onerror();
+  assert.deepEqual(h.state(), before);
+  assert.equal(h.s.history.length, 1);
+  assert.equal(h.s.currentUrl, 'source:initial');
+  assert.equal(h.s.source, source);
+  assert.deepEqual(revoked, ['blob:synthetic/1', 'blob:synthetic/2']);
+  h.nodes.undo.click();
+  assert.equal(h.s.faces[0].enabled, true);
+});
+test('canceling a decoded replacement leaves the current image editable', () => {
+  const h = harness([rect]);
+  let prompts = 0;
+  h.s.window = { confirm() { prompts++; return false; } };
+  h.s.nextFile = { name: 'different.png', type: 'image/png', size: 42 };
+  h.run('load(nextFile)');
+  const image = h.images.at(-1);
+  image.naturalWidth = 300; image.naturalHeight = 200;
+  image.onload();
+  assert.equal(prompts, 1);
+  assert.equal(h.s.source, h.source);
+  assert.equal(h.s.faces.length, 1);
+  assert.equal(h.s.currentUrl, 'source:initial');
 });
 test('canceling an active draw releases history ownership without losing Redo', () => {
   const h = harness([detected]); h.s.future = [{ faces: [rect], selected: 0 }]; h.run('beginAction();drag={x:1,y:1};canvas.onpointercancel()');
@@ -251,7 +298,7 @@ test('completed detection re-enables bulk controls without changing detection ma
 test('old detector success and failure cannot publish masks or history after replacement or clear', async () => {
   for (const boundary of ['load({name:"second.png",type:"image/png",size:10})', "$('clearAccept').click()"]) for (const outcome of ['resolve', 'reject']) {
     const h = harness([rect]); h.nodes.minface.value = '1'; const messages = []; h.s.msg = m => messages.push(m); h.s.console = { error() {} };
-    const d = detector(h); h.run(boundary); const count = messages.length; d[outcome](); await d.pending;
+    const d = detector(h); h.run(boundary); if (boundary.startsWith('load')) acceptImage(h); const count = messages.length; d[outcome](); await d.pending;
     assert.equal(h.s.faces.length, 0, `${boundary} ${outcome}`); assert.equal(h.s.history.length, 0); assert.equal(h.s.future.length, 0); assert.equal(h.s.actionStart, null); assert.equal(h.s.busy, false); assert.equal(messages.length, count);
   }
 });
@@ -261,6 +308,7 @@ test('auto-detect runs on the replacement after the previous inference finishes'
   h.nodes.minface.value = '1';
   const previous = detector(h);
   h.run('load({name:"next.png",type:"image/png",size:10})');
+  acceptImage(h);
   h.s.source = h.source;
   h.run("$('auto').checked=true");
   let calls = 0;
@@ -285,7 +333,7 @@ test('two-touch end/cancel refreshes bulk availability after pinch cleanup', () 
 
 test('source replacement and clear discard pending pointer contacts and gesture state', () => {
   for (const boundary of ['load({name:"next.png",type:"image/png",size:10})', "$('clearAccept').click()"]) {
-    const h = harness([rect]); h.s.touchPoints.set(1, { x: 20, y: 20 }); h.s.touchPoints.set(2, { x: 40, y: 40 }); h.s.pinch = { d: 20, z: 1 }; h.s.drag = { x: 20, y: 20 }; h.s.moveDrag = {}; h.s.panDrag = {}; h.run('beginAction()'); h.run(boundary);
+    const h = harness([rect]); h.s.touchPoints.set(1, { x: 20, y: 20 }); h.s.touchPoints.set(2, { x: 40, y: 40 }); h.s.pinch = { d: 20, z: 1 }; h.s.drag = { x: 20, y: 20 }; h.s.moveDrag = {}; h.s.panDrag = {}; h.run('beginAction()'); h.run(boundary); if (boundary.startsWith('load')) acceptImage(h);
     assert.equal(h.s.touchPoints.size, 0); for (const key of ['actionStart', 'drag', 'moveDrag', 'panDrag', 'pinch']) assert.equal(h.s[key], null, key);
   }
 });
