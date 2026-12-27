@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 - 2026-12-28
+
+- When another image or video cannot be opened, the current source, masks and edit history stay available. Confirm before replacing manual edits.
+
 ## 1.2.1 - 2026-12-26
 
 - Refresh status and toast text on language changes without repeating face detection or changing the detected count.

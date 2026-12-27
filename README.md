@@ -205,3 +205,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.2.1
 
 Refresh status and toast text on language changes without repeating face detection or changing the detected count.
+
+## v1.2.2
+
+When another image or video cannot be opened, the current source, masks and edit history stay available. Confirm before replacing manual edits.
