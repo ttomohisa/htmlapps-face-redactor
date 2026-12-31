@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.3 - 2026-12-31
+
+- 強いぼかしで元の顔が見えやすくなる問題を修正しました。大きなマスクほど広い範囲をぼかします。
+- 絵文字・画像マスクの下地を塗りつぶし、丸・楕円を選んだときは四隅に関する注意を表示します。画像スタンプの再描画が止まらない問題も修正しました。
+- 保存と共有のどちらでも、出力設定と画像全体を確認してから書き出すようにしました。
+- 写真の縦横比を保って顔を検出します。ファイルの種類が空でも拡張子から画像を読み込み、編集中の差し替えはアプリ内で確認します。
+
+- Blur each mask separately so increasing the strength keeps details obscured, including on small images. Scale the blur radius for larger masks.
+- Put a solid backing behind emoji and image masks, flag exposed oval corners and stop image stamps from continuously repainting.
+- Require a fresh whole-image review for both Save and Share. Send the file prepared with the selected output settings.
+- Preserve the source aspect ratio for detection, recognize supported image extensions when the MIME type is missing and confirm replacements in the app.
+
 ## 1.2.2 - 2026-12-28
 
 - When another image or video cannot be opened, the current source, masks and edit history stay available. Confirm before replacing manual edits.
@@ -7,9 +19,6 @@
 ## 1.2.1 - 2026-12-26
 
 - Refresh status and toast text on language changes without repeating face detection or changing the detected count.
-
-## Unreleased
-
 - PCのフッターに版と本体ライセンスを表示。ヘルプ末尾から版、ソースコードの入手先、ライセンス原文をオフラインで確認できるようにしました。
 - 公開ビルド情報をコピーするボタンを追加。クリップボードが使えない場合は手動でコピーできます。
 

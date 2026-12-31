@@ -23,7 +23,7 @@ GitHub Pages delivers the initial HTML. After it loads, face detection, masking,
 - **Fix misses manually** — Draw, move, resize, enable/disable, and delete masks for faces or any other area you want to hide.
 - **Choose how identities are hidden** — Pixelation, blur, solid fill, eye bars, emoji, and custom-image overlays are available.
 - **Add lightweight annotations** — Place emoji, text, or image stamps, with undo and redo while editing.
-- **Export without leaving the browser** — Save JPEG / PNG / WebP, adjust quality and scale, review the estimated output size, or share on supported devices.
+- **Export without leaving the browser** — Save JPEG / PNG / WebP, adjust quality and scale, review the output file size, or share on supported devices.
 - **Mobile-friendly editing** — Touch controls, zoom/pan, a compact sticky header, and a bottom action bar keep the main actions reachable on phones.
 - **Single-HTML and privacy-focused** — ONNX Runtime Web and the YuNet model are embedded, and runtime network access is blocked with Content Security Policy.
 
@@ -68,8 +68,14 @@ dist/
 4. For anything the detector missed, choose **Add Mask** below the preview (or **Mask** in the phone action bar), then drag over the image.
 5. In the panel below the preview, choose pixelation, blur, fill, or another effect and adjust the visible controls.
 6. Compare the **Faces & masks** list with the whole image to check for missed faces. The list appears on the right on desktop. On phones, tap **Masks** in the bottom bar to open the list. Its badge counts detected and manual masks, including disabled masks. Stamps are excluded.
-7. Press **Save image** (**Save** on phones) and set the output filename, JPEG / PNG / WebP format, quality, and output size.
-8. Confirm **I reviewed the whole image** before saving. On supported devices, Share is available from More.
+7. Choose **Save image** (**Save** on phones) or **More → Share** on supported devices. Set the output filename, format (JPEG / PNG / WebP), quality and image size.
+8. Check **I reviewed the whole image**, then press **Save** or **Share**. Each new export requires a fresh review.
+
+### Choosing an effect
+
+- For full coverage of a face or text, use **Solid fill** with **Rectangle**. An oval leaves the corners exposed. An eye bar covers only the area around the eyes.
+- At the same strength, blur covers a wider area on larger masks. Check the result carefully because people may still be identifiable after blur or pixelation.
+- Emoji and custom image masks have a solid background that covers transparent areas. Use **Add Stamp** for decoration.
 
 ### Smallest face
 
@@ -196,7 +202,7 @@ Run `node --test tests/mask-review.test.cjs` with Node.js 20 or later. These tes
 
 For real synthetic preview and decoded-PNG checks, install `@napi-rs/canvas` in a separate test-tools directory and set `FACE_REDACTOR_CANVAS` to its resolved module path before running the same command. Without that optional test-only module, the PNG test is explicitly skipped. Set `FACE_REDACTOR_HTML` to test `face-redactor.html`, `dist/index.html`, or `dist/index.self-extract.html`; the test unpacks the latter. No runtime dependency is added to the app.
 
-This suite does not validate browser layout, touch routing, model accuracy, or redaction completeness. JPEG/WebP encoding and browser download/share behavior require separate browser QA.
+After building the HTML, run `node scripts/mobile-label.browser.cjs` with Playwright and Chromium installed. The browser checks exercise the editor, sample blur and overlay pixels, and decode a PNG sent to a local Web Share stub. Model accuracy, complete coverage and the operating system’s share sheet still require manual verification.
 
 ## Version and licensing
 
@@ -209,3 +215,7 @@ Refresh status and toast text on language changes without repeating face detecti
 ## v1.2.2
 
 When another image or video cannot be opened, the current source, masks and edit history stay available. Confirm before replacing manual edits.
+
+## v1.2.3
+
+Face detection preserves the photo's aspect ratio. This version improves blur and review before sharing. If a file has no MIME type, the app tries to decode images with a `.jpg`, `.jpeg`, `.png` or `.webp` extension. File replacement uses an in-app confirmation.
