@@ -20,7 +20,7 @@ function section(start, end) {
 const code = [
   section('function snapshot(){', 'function applyZoom(){'),
   section('const cfg=()=>', ' let currentMessage='),
-  section('function padded(f){', 'function drawBoxes(){'),
+  section('function padded(f,', 'function drawBoxes(){'),
   section('function faceThumb(f){', 'function nms(a,t){'),
   section('function nms(a,t){', "$('facesToggle').onclick="),
   section('canvas.onpointerup=', ";$('play').onclick="),
@@ -40,9 +40,9 @@ function node() {
 }
 function fakeCanvas(w = 1, h = 1) {
   const ctx = { drawImage() {}, fillRect() {}, clearRect() {}, save() {}, restore() {}, fillText() {}, getImageData() { return { data: new Uint8ClampedArray(640 * 640 * 4) }; } };
-  return Object.assign(node(), { width: w, height: h, getContext: () => ctx, toDataURL: () => 'data:image/png;base64,', toBlob: fn => fn(new Blob(['test'])) });
+  return Object.assign(node(), { width: w, height: h, getContext: () => ctx, toDataURL: () => 'data:image/png;base64,', toBlob: (fn,type) => fn(new Blob(['test'],{type})) });
 }
-function harness(initial = [], canvasFactory = nativeCanvas?.createCanvas || fakeCanvas) {
+function harness(initial = [], canvasFactory = fakeCanvas) {
   const createCanvas = canvasFactory;
   const canvas = createCanvas(100, 80), source = createCanvas(100, 80), ctx = canvas.getContext('2d');
   const canvasEvents = {};
@@ -71,7 +71,14 @@ function harness(initial = [], canvasFactory = nativeCanvas?.createCanvas || fak
   const s = { canvas, ctx, source, sourceType: 'image', video: node(), faces: copy(initial), selected: -1, detectionRan: false, history: [], future: [], actionStart: null, drag: null, moveDrag: null, panDrag: null, pinch: null, touchPoints: new Map(), busy: false, manualMode: false, stampMode: false, zoom: 1, sourceBaseName: 'synthetic', overlayImage: null, overlayUrl: null, currentUrl: 'source:initial', loop: 0, videoFrame: 0, appLanguage: 'en', session: null,
     $: get, document, tr: (ja, en) => s.appLanguage === 'ja' ? ja : en,
     // Overlay behavior is executed separately in dialog-layout.test.cjs; this adapter keeps the mask-engine harness scoped.
-    openAuditModal(id) { get(id).classList.remove('hidden'); }, closeAuditModal(id) { get(id).classList.add('hidden'); },
+    auditModal: null,
+    openAuditModal(id) { s.auditModal = { node: get(id) }; get(id).classList.remove('hidden'); },
+    closeAuditModal(id) {
+      if (s.auditModal?.node !== get(id)) return;
+      s.auditModal = null;
+      get(id).classList.add('hidden');
+      if (id === 'replaceConfirm') vm.runInContext('pendingMedia?.cancel()',s);
+    },
     drawBoxes() {}, pointerPos: e => ({ x: e.clientX, y: e.clientY }), stage: { querySelectorAll: () => [] },
     setTimeout() {}, cancelAnimationFrame() {}, msg() {}, syncDetectionQuick() {}, syncMobileActions() {}, updateQuickEffect() {}, resetZoom() {}, renderActionLabels() {}, applyLanguage() { s.updateReviewSummary(); }, setCanvas(w, h) { canvas.width = w; canvas.height = h; }, navigator: {},
     Image: function () { images.push(this); },
@@ -196,10 +203,10 @@ function acceptImage(h) {
   const next = h.images.at(-1);
   next.naturalWidth = 100;
   next.naturalHeight = 80;
-  h.s.window = { confirm: () => true };
   h.s.requestAnimationFrame = () => 1;
   h.s.navigator = {};
   next.onload();
+  if (h.s.auditModal?.node === h.nodes.replaceConfirm) h.nodes.replaceAccept.click();
   assert.equal(h.s.source, next);
 }
 test('only decoded and accepted media clears old masks and both history branches', () => {
@@ -226,12 +233,16 @@ test('embedded assets and privacy invariants are unchanged', () => {
   assert.match(html, /<button[^>]+id="enableAllMasks"[^>]+type="button"/);
 });
 test('preview pixels and decoded PNG match enabled-state Undo and Redo', { skip: !nativeCanvas && 'Set FACE_REDACTOR_CANVAS for native PNG validation' }, async () => {
-  const h = harness([{ ...rect, enabled: false }, detected]);
+  const h = harness([{ ...rect, enabled: false }, detected], nativeCanvas.createCanvas);
   async function check(expected) {
     h.run('render()'); const pixel = x => [...h.canvas.getContext('2d').getImageData(x, 25, 1, 1).data];
     assert.deepEqual([pixel(25), pixel(65)], expected);
-    const n = h.blobs.length; h.run('saveImage()');
-    for (let i = 0; i < 100 && h.blobs.length === n; i++) await new Promise(r => setTimeout(r, 5));
+    const n = h.blobs.length;
+    h.nodes.export.click();
+    h.nodes.reviewCheck.checked = true;
+    h.nodes.reviewCheck.listeners.change();
+    for (let i = 0; i < 100 && h.nodes.saveAccept.disabled; i++) await new Promise(r => setTimeout(r, 5));
+    h.nodes.saveAccept.click();
     assert.equal(h.blobs.length, n + 1); const bytes = Buffer.from(await h.blobs[n].arrayBuffer()); assert.deepEqual([...bytes.subarray(0, 8)], [137,80,78,71,13,10,26,10]);
     const image = await nativeCanvas.loadImage(bytes), out = nativeCanvas.createCanvas(image.width, image.height), ctx = out.getContext('2d'); ctx.drawImage(image, 0, 0);
     assert.equal(image.width, 100); assert.equal(image.height, 80); assert.deepEqual([25, 65].map(x => [...ctx.getImageData(x, 25, 1, 1).data]), expected);
@@ -268,14 +279,18 @@ test('an unreadable or superseded replacement cannot erase a mask or release its
 });
 test('canceling a decoded replacement leaves the current image editable', () => {
   const h = harness([rect]);
-  let prompts = 0;
-  h.s.window = { confirm() { prompts++; return false; } };
+  const revoked = [];
+  h.s.URL.revokeObjectURL = url => revoked.push(url);
   h.s.nextFile = { name: 'different.png', type: 'image/png', size: 42 };
   h.run('load(nextFile)');
   const image = h.images.at(-1);
   image.naturalWidth = 300; image.naturalHeight = 200;
   image.onload();
-  assert.equal(prompts, 1);
+  assert.equal(h.s.auditModal.node, h.nodes.replaceConfirm);
+  assert.deepEqual(revoked, []);
+  h.nodes.replaceCancel.click();
+  assert.deepEqual(revoked, ['blob:synthetic/1']);
+  assert.equal(h.run('pendingMedia'), null);
   assert.equal(h.s.source, h.source);
   assert.equal(h.s.faces.length, 1);
   assert.equal(h.s.currentUrl, 'source:initial');
@@ -349,7 +364,7 @@ test('canceling an overlay move during detection does not discard the detector t
 // The production drawBase/render/estimate/save handlers above execute unchanged.
 function rgbaCanvas(width = 1, height = 1) {
   let pixels = new Uint8ClampedArray(width * height * 4), state = [];
-  const canvas = Object.assign(node(), { toDataURL: () => 'data:image/png;base64,', toBlob(fn) { fn(new Blob([pixels], { type: 'application/x-test-rgba' })); } });
+  const canvas = Object.assign(node(), { toDataURL: () => 'data:image/png;base64,', toBlob(fn, type) { fn(new Blob([pixels], { type })); } });
   for (const name of ['width', 'height']) Object.defineProperty(canvas, name, { get: () => name === 'width' ? width : height, set(v) { if (name === 'width') width = v; else height = v; pixels = new Uint8ClampedArray(width * height * 4); } });
   function each(x, y, w, h, fn) { for (let yy = Math.max(0, y); yy < Math.min(height, y + h); yy++) for (let xx = Math.max(0, x); xx < Math.min(width, x + w); xx++) fn((yy * width + xx) * 4, xx, yy); }
   function over(i, src) {
@@ -391,8 +406,136 @@ test('actual repeated estimates and accepted save keep original unmasked RGBA be
   const h = alphaFixture(); h.nodes.export.click();
   for (let i = 0; i < 3; i++) h.run('updateSaveDetails()');
   h.nodes.reviewCheck.checked = true; h.nodes.reviewCheck.listeners.change(); h.nodes.saveAccept.click();
-  assert.deepEqual(alphaSamples(h.canvas), originalAlphaBands); assert.equal(h.downloads.length, 1); assert.equal(h.blobs[0].type, 'application/x-test-rgba');
+  assert.deepEqual(alphaSamples(h.canvas), originalAlphaBands); assert.equal(h.downloads.length, 1); assert.equal(h.blobs[0].type, 'image/png');
   const exported = new Uint8ClampedArray(await h.blobs[0].arrayBuffer());
   assert.deepEqual([5,30,55,80].map(x => [...exported.slice((60*100+x)*4,(60*100+x)*4+4)]), originalAlphaBands);
   assert.deepEqual([...exported.slice((25*100+30)*4,(25*100+30)*4+4)], [0,0,0,255]);
+});
+
+test('missing MIME uses a supported image extension and still requires decoding', () => {
+  for (const name of ['photo.JPG', 'photo.jpeg', 'photo.PnG', 'photo.webp']) {
+    const h = harness([rect]);
+    h.s.file = {name, type:'', size:42};
+    h.run('load(file)');
+    assert.equal(h.images.length, 1);
+    h.images[0].onerror();
+    assert.equal(h.s.source, h.source);
+    assert.deepEqual(h.state().faces, [rect]);
+    h.run('load(file)');
+    acceptImage(h);
+  }
+  const h = harness([rect]);
+  for (const file of [{name:'invalid.txt', type:''}, {name:'wrong.jpg',type:'text/plain'}, {name:'bad.png.zip',type:''}]) {
+    h.s.file = {...file,size:42};
+    h.run('load(file)');
+  }
+  assert.equal(h.images.length,0);
+  assert.equal(h.s.source,h.source);
+});
+
+test('a superseded replacement cannot commit after its confirmation is dismissed', () => {
+  const h = harness([rect]);
+  h.toggle(0,false);
+  h.run('load({name:"first.png",type:"image/png",size:10})');
+  const first = h.images[0];
+  first.naturalWidth=first.naturalHeight=50;
+  first.onload();
+  const stale = h.run('pendingMedia.accept');
+  h.run('load({name:"second.png",type:"image/png",size:20})');
+  stale();
+  assert.equal(h.s.auditModal,null);
+  assert.equal(h.s.source,h.source);
+  assert.equal(h.s.history.length,1);
+  acceptImage(h);
+  assert.equal(h.s.sourceBaseName,'second');
+});
+
+test('YuNet fits portrait and landscape inputs, maps boxes and eyes, and rejects padding', async () => {
+  for (const [width,height] of [[1280,640],[640,1280],[1280,1280]]) {
+    const h=harness([rect]);
+    h.canvas.width=width;
+    h.canvas.height=height;
+    let drawing;
+    const create=h.s.document.createElement;
+    h.s.document.createElement=tag=>{
+      const node=create(tag);
+      if(tag==='canvas')node.getContext('2d').drawImage=(...args)=>{if(node.width===640)drawing=args.slice(1)};
+      return node;
+    };
+    const d=detector(h);
+    const extraX=width===640?41:4,extraY=height===640?41:4;
+    d.result.cls_8.data.push(1);
+    d.result.obj_8.data.push(1);
+    d.result.bbox_8.data.push(extraX-1,extraY,Math.log(4),Math.log(4));
+    d.result.kps_8.data.push(...Array(10).fill(3));
+    d.resolve();
+    await d.pending;
+    assert.deepEqual(drawing,[0,0,width/2,height/2]);
+    assert.equal(h.s.faces.length,2);
+    assert.deepEqual(h.state().faces[0],rect);
+    const f=h.state().faces[1];
+    assert.deepEqual([f.x,f.y,f.w,f.h],[32,32,64,64]);
+    assert.deepEqual(f.land,Array(10).fill(48));
+  }
+});
+
+test('mask padding clips each edge independently, including fractional coordinates', () => {
+  const h=harness();
+  h.nodes.padding.value='25';
+  assert.deepEqual(copy(h.run('padded({x:0,y:0,w:20,h:20})')),{x:0,y:0,w:25,h:25});
+  assert.deepEqual(copy(h.run('padded({x:81.5,y:61.5,w:20,h:20})')),{x:76,y:56,w:24,h:24});
+});
+
+test('a new render invalidates a prepared file and its acknowledgement', () => {
+  const h=harness([rect]);
+  h.nodes.export.click();
+  h.nodes.reviewCheck.checked=true;
+  h.nodes.reviewCheck.listeners.change();
+  assert.equal(h.nodes.saveAccept.disabled,false);
+  h.run('render()');
+  h.nodes.saveAccept.onclick();
+  assert.equal(h.downloads.length,0);
+  assert.equal(h.s.auditModal,null);
+  h.nodes.export.click();
+  assert.equal(h.nodes.reviewCheck.checked,false);
+});
+
+test('an image stamp repaints once on load and ignores callbacks after removal', () => {
+  const h=harness([{...stamp,enabled:true,stampType:'image',image:'data:image/png;base64,AA=='}]);
+  const image=h.images[0];
+  image.complete=true;
+  image.naturalWidth=10;
+  image.onload();
+  h.run('render()');
+  assert.equal(h.images.length,1);
+  h.s.faces=[];
+  h.nodes.export.click();
+  image.onload();
+  assert.equal(h.s.auditModal.node,h.nodes.saveConfirm);
+});
+
+test('Share handles unavailable formats and user cancellation without downloading', async () => {
+  const h=harness([rect]), messages=[];
+  let calls=0;
+  h.s.msg=fn=>messages.push(fn());
+  h.s.File=File;
+  h.s.navigator={
+    canShare:()=>false,
+    share:async()=>{calls++;throw new DOMException('User cancelled','AbortError')}
+  };
+  const share=async()=>{
+    h.nodes.share.click();
+    h.nodes.reviewCheck.checked=true;
+    h.nodes.reviewCheck.listeners.change();
+    h.nodes.saveAccept.click();
+    await new Promise(resolve=>setImmediate(resolve));
+  };
+  await share();
+  assert.equal(calls,0);
+  assert.match(messages[0],/cannot be shared/);
+  h.s.navigator.canShare=()=>true;
+  await share();
+  assert.equal(calls,1);
+  assert.equal(messages.length,1);
+  assert.equal(h.downloads.length,0);
 });

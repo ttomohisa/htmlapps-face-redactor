@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
+const checkRedaction=require('./redaction.browser.cjs');
 const cfg={"language": "#languageToggle", "help": "#helpToggle", "modal": "#helpModal", "scroll": "#helpModal .help-scroll", "end": ".app-info > summary", "badge": "#localProcessingText", "hide": 720, "header": "#helpModal .help-head"};
 const evidence=path.resolve('test-results/mobile-label');
 async function checkEditingSheets(page){
@@ -97,6 +98,10 @@ async function main(){
  const header=await page.locator(cfg.header).boundingBox();assert.ok(header&&header.y>=0&&header.y+header.height<=height,label+': Help header visible');
  await page.keyboard.press('Escape');assert.equal(await page.locator(cfg.modal).isVisible(),false,label+': Escape closes Help');
  if(hasTouch&&(width===320||width===844))await checkEditingSheets(page);
+ if(width===1360||width===393){
+   if(hasTouch)await page.setViewportSize({width:390,height:844});
+   await checkRedaction(page,hasTouch,language==='ja');
+ }
  assert.deepEqual(errors,[],label+': runtime errors');assert.deepEqual(requests,[],label+': external requests');console.log('PASS '+label);
  }catch(error){await page.screenshot({path:path.join(evidence,'failure-'+label+'.png')}).catch(()=>{});throw error;}finally{await context.close();}
  }}finally{await browser.close();}
