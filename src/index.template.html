@@ -825,7 +825,15 @@ function blurMask(r,strength){
   pass(pixels.data,temp,false);
   pass(temp,pixels.data,true);
   local.putImageData(pixels,0,0);
+  replaceMaskPixels(crop,r);
+}
+
+function replaceMaskPixels(crop,r){
+  // The antialiased oval clip clears only a fraction of each edge pixel.
+  // Add exactly that fraction back. Source-over would apply coverage twice
+  // and leave a translucent seam even on a fully opaque photo.
   ctx.clearRect(r.x,r.y,r.w,r.h);
+  ctx.globalCompositeOperation='lighter';
   ctx.drawImage(crop,r.x,r.y,r.w,r.h);
 }
 
@@ -867,8 +875,7 @@ function effect(f){
       o.height=Math.max(1,Math.round(r.h/block));
       o.getContext('2d').drawImage(canvas,r.x,r.y,r.w,r.h,0,0,o.width,o.height);
       ctx.imageSmoothingEnabled=false;
-      ctx.clearRect(r.x,r.y,r.w,r.h);
-      ctx.drawImage(o,r.x,r.y,r.w,r.h);
+      replaceMaskPixels(o,r);
     }else if(c.effect==='blur'){
       blurMask(r,c.blur);
     }else if(c.effect==='eye'){

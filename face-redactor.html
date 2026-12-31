@@ -458,7 +458,7 @@ html:has(#mobileSheet[open]),body:has(#mobileSheet[open]){overflow:hidden}
   <dl class="about-list">
     <div class="about-row"><dt data-ja="バージョン" data-en="Version">バージョン</dt><dd id="buildVersion">1.2.3</dd></div>
     <div class="about-row"><dt data-ja="ライセンス" data-en="License">本体ライセンス</dt><dd>MIT License</dd></div>
-    <div class="about-row"><dt data-ja="生成日時" data-en="Built at">生成日時</dt><dd id="builtAt">2026-12-31 11:37 UTC</dd></div>
+    <div class="about-row"><dt data-ja="生成日時" data-en="Built at">生成日時</dt><dd id="builtAt">2026-12-31 11:41 UTC</dd></div>
   </dl>
   <details data-bk-license class="license-details">
     <summary data-ja="ライセンス全文" data-en="Full license text">ライセンス全文</summary>
@@ -736,7 +736,7 @@ SOFTWARE.</pre>
    See the License for the specific language governing permissions and
    limitations under the License.</pre>
   </details>
-        <div data-bk-info data-name="Face Redactor" data-version="1.2.3" data-built="2026-12-31 11:37 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Face Redactor" data-version="1.2.3" data-built="2026-12-31 11:41 UTC" data-revision="" data-variant="">
           <p class="bk-credit">Copyright (c) 2026 Tomohisa Takagi</p>
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-face-redactor" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-face-redactor</a></div>
           <div class="bk-actions">
@@ -853,7 +853,15 @@ function blurMask(r,strength){
   pass(pixels.data,temp,false);
   pass(temp,pixels.data,true);
   local.putImageData(pixels,0,0);
+  replaceMaskPixels(crop,r);
+}
+
+function replaceMaskPixels(crop,r){
+  // The antialiased oval clip clears only a fraction of each edge pixel.
+  // Add exactly that fraction back. Source-over would apply coverage twice
+  // and leave a translucent seam even on a fully opaque photo.
   ctx.clearRect(r.x,r.y,r.w,r.h);
+  ctx.globalCompositeOperation='lighter';
   ctx.drawImage(crop,r.x,r.y,r.w,r.h);
 }
 
@@ -895,8 +903,7 @@ function effect(f){
       o.height=Math.max(1,Math.round(r.h/block));
       o.getContext('2d').drawImage(canvas,r.x,r.y,r.w,r.h,0,0,o.width,o.height);
       ctx.imageSmoothingEnabled=false;
-      ctx.clearRect(r.x,r.y,r.w,r.h);
-      ctx.drawImage(o,r.x,r.y,r.w,r.h);
+      replaceMaskPixels(o,r);
     }else if(c.effect==='blur'){
       blurMask(r,c.blur);
     }else if(c.effect==='eye'){

@@ -47,7 +47,16 @@ module.exports = async function checkRedaction(page, phone, ja) {
   }
   await el('quickShapeInput').selectOption('ellipse');
   assert.ok(await el('shapeWarning').isVisible());
-  assert.equal((await sample()).corner,222);
+  for (const mode of ['blur','pixel']) {
+    await effect(mode);
+    assert.equal((await sample()).corner,222);
+    const opaque = await el('canvas').evaluate(c=>{
+      const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+      for(let i=3;i<pixels.length;i+=4)if(pixels[i]!==255)return false;
+      return true;
+    });
+    assert.ok(opaque,mode+' keeps the antialiased oval edge opaque');
+  }
   await el('export').click();
   assert.ok(await el('reviewShapeWarning').isVisible());
   await el('saveCancel').click();
